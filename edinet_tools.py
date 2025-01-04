@@ -80,7 +80,7 @@ def download_documents(docs: List[Dict],
             except Exception as e:
                 print(f"Error downloading {save_name}: {str(e)}")
         else:
-            # print(f"File already exists: {save_name}")
+            print(f"File already exists: {save_name}")
             pass
     print(f"\nDownloads complete. Files saved to: `{download_dir}`\n")
 

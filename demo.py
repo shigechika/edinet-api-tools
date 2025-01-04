@@ -24,7 +24,7 @@ def print_progress(message):
 
 def get_most_recent_documents(doc_type_codes):
     current_date = datetime.now().date()
-    max_attempts = 7  # up to a week back
+    max_attempts = 10 # up to a week back
 
     for _ in range(max_attempts):
         print(f"{Fore.CYAN}Fetching documents for {current_date}...{Style.RESET_ALL}")
@@ -70,15 +70,20 @@ def run_demo():
     print(f"{Fore.BLUE}{'EDINET Financial Disclosure Analysis':^80}{Style.RESET_ALL}")
     print(f"{Fore.BLUE}{'=' * 80}{Style.RESET_ALL}\n")
 
-    for i, disclosure_data in enumerate(all_results[:10], 1):
-        company_name = disclosure_data.get("company_name_en", "Unknown Company")
-        print(f"{Fore.MAGENTA}{i:02d}/{min(10, len(all_results)):02d} - {company_name}{Style.RESET_ALL}")
+    limit = 10
+    for i, disclosure_data in enumerate(all_results[:limit], 1):
+        security_code = disclosure_data.get("security_code", "Unknown Company")
+        #company_name = disclosure_data.get("company_name_en", "Unknown Company")
+        company_name = disclosure_data.get("company_name_ja", "Unknown Company")
+        print(f"{Fore.MAGENTA}{i:02d}/{min(limit, len(all_results)):02d} - {security_code[:4]} {company_name}{Style.RESET_ALL}")
         print_progress("Analyzing disclosure data...")
         one_liner = openai_completion(disclosure_data)
-        m_a_signal = openai_completion(disclosure_data, prompt_type='m_a_signal')
+        #m_a_signal = openai_completion(disclosure_data, prompt_type='m_a_signal')
+        #executive_summary = openai_completion(disclosure_data, prompt_type='executive_summary')
 
         print(f"{Fore.WHITE}{one_liner}{Style.RESET_ALL}\n")
-        print(f"{Fore.RED}{m_a_signal}{Style.RESET_ALL}\n")
+        #print(f"{Fore.RED}{m_a_signal}{Style.RESET_ALL}\n")
+        #print(f"{Fore.YELLOW}{executive_summary}{Style.RESET_ALL}\n")
         print(f"{Fore.BLUE}{'-' * 80}{Style.RESET_ALL}\n")
         time.sleep(2)  # pause between entries for readability
 

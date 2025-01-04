@@ -9,24 +9,31 @@ PROMPT_TEMPLATES = {
     "executive_summary": (
         "Provide an insightful, concise executive summary "
         "and key highlights of the following Japanese financial "
-        "disclosure text. Do not reply in Japanese. "
         "Be more concise than normal and interpret the data. "
         "Provide a very concise (<15 words) summary of what the "
         "company that filed the document does. "
-        "Always begin your analysis with the company's English name, "
+        "Always begin your analysis with the company's Japanese name, "
         "all caps, and end with a very concise (<15 words) "
         "`Potential Impact on Share Price`, with rationale."
+        "disclosure text. Do reply in Japanese. "
+        "社名の株式会社は省略してください"
+        "英語を避け日本語で表記してください"
     ),
     "one_liner": (
         "Provide a one-liner (<50 words), english-language "
         "Executive Summary of the following Japanese financial "
-        "disclosure text. Do not reply in Japanese. "
-        "Begin your response with the company's English name."
+        "Begin your response with the company's Japanese name."
+        "disclosure text. Do reply in Japanese. "
+        "社名の株式会社は省略してください"
+        "英語を避け日本語で表記してください"
     ),
     "m_a_signal": (
         "Provide an ultra concise (<20 words), "
         "clear, `M&A Strategy` strategic assessment of the data, "
         "especially concering potential share price impact."
+        "disclosure text. Do reply in Japanese. "
+        "社名の株式会社は省略してください"
+        "英語を避け日本語で表記してください"
     ),
     # Add more templates as needed
 }
@@ -52,13 +59,17 @@ def openai_completion(filing_data: Dict[str, Any],
 
     instructions = PROMPT_TEMPLATES[prompt_type]
 
+    """
     data_info = (
         f"This data is from a document of type "
-        f"`{filing_data['document_type']}`, filed with the FSA by "
+        f"`{filing_data['document_title']}`, filed with the FSA by "
         f"`{filing_data['company_name_ja']}`, or "
         f"`{filing_data['company_name_en']}` in English. "
         f"Data follows:"
+
     )
+    """
+    data_info = f"下記は`{filing_data['company_name_ja']}`が金融庁に提出した`{filing_data['document_title']}`です。書式はJSONフォーマットです。"
 
     data = f"{filing_data['text_blocks']}"
 

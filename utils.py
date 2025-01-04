@@ -38,6 +38,7 @@ def clean_text(text):
     # remove excessive whitespace
     text = re.sub(r'\s+', ' ', text).strip()
     # replace specific Japanese punctuation with Western equivalents
+    return text.replace('　', ' ')
     return text.replace('　', ' ').replace('。', '. ').replace('、', ', ')
 
 
@@ -54,6 +55,7 @@ def process_csv_file(file_path):
 
     id_to_key = {
         'jpdei_cor:EDINETCodeDEI': 'edinet_code',
+        'jpdei_cor:SecurityCodeDEI': 'security_code',
         'jpdei_cor:FilerNameInJapaneseDEI': 'company_name_ja',
         'jpdei_cor:FilerNameInEnglishDEI': 'company_name_en',
         'jpdei_cor:DocumentTypeDEI': 'document_type',
@@ -96,6 +98,9 @@ def process_csv_directory(directory_path):
 # ZIP file processing
 def process_zip_file(path_to_zip_file, doc_id, doc_type_code):
     all_results = []
+    if os.path.isfile(path_to_zip_file + ".done"):
+        print(f"SKIP processing {path_to_zip_file}.done file already exist.")
+        return all_results
     try:
         with tempfile.TemporaryDirectory() as temp_dir:
             with zipfile.ZipFile(path_to_zip_file, 'r') as zip_ref:
@@ -105,6 +110,7 @@ def process_zip_file(path_to_zip_file, doc_id, doc_type_code):
                 result['docID'] = doc_id
                 result['doc_type_code'] = doc_type_code
             all_results.extend(results)
+            open(path_to_zip_file + ".done", 'a').close()
     except Exception as e:
         # print(f"Error processing {path_to_zip_file}: {str(e)}")
         pass
